@@ -847,6 +847,7 @@ function renderHome(lang) {
   const body = `
   <section class="hero">
     <div class="hero__bg" aria-hidden="true"></div>
+    <canvas class="science-canvas" data-science-bg="hero" aria-hidden="true"></canvas>
     <div class="container hero__grid">
       <div class="hero__content">
         <p class="eyebrow eyebrow--light">${esc(site.tagline[lang])}</p>
@@ -930,6 +931,7 @@ function renderHome(lang) {
   </section>
 
   <section class="cta-band">
+    <canvas class="science-canvas" data-science-bg="light" aria-hidden="true"></canvas>
     <div class="container cta-band__inner">
       <div>
         <h2>${esc(t.contactCta)}</h2>

@@ -233,6 +233,173 @@
     }
   }
 
+  // ---------- fondo científico animado (constelaciones + órbitas) ----------
+  (function initScienceBackgrounds() {
+    var canvases = Array.prototype.slice.call(document.querySelectorAll('canvas[data-science-bg]'));
+    if (!canvases.length) return;
+    var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    canvases.forEach(function (canvas) {
+      var ctx = canvas.getContext && canvas.getContext('2d');
+      if (!ctx) return;
+      var variant = canvas.getAttribute('data-science-bg') || 'hero';
+      var parent = canvas.parentElement;
+      var W = 0, H = 0, dpr = 1, dust = [], orbits = [], seed = 1.7;
+      function rand() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+      function setup() {
+        var rect = parent.getBoundingClientRect();
+        W = Math.max(320, rect.width); H = Math.max(240, rect.height);
+        dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var small = W < 720;
+        seed = 1.7;
+        var count = Math.round(Math.min(small ? 32 : 74, (W * H) / (small ? 13500 : 17000)));
+        dust = [];
+        for (var i = 0; i < count; i++) {
+          var ang = rand() * Math.PI * 2;
+          var sp = 0.012 + rand() * 0.032;
+          dust.push({
+            x: rand() * W, y: rand() * H,
+            vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+            r: 0.55 + rand() * 1.35,
+            base: 0.16 + rand() * 0.36,
+            phase: rand() * Math.PI * 2,
+            tw: 0.35 + rand() * 0.9,
+            gold: rand() < 0.08
+          });
+        }
+        var cx = W * (small ? 0.68 : 0.77);
+        var cy = H * (small ? 0.67 : 0.44);
+        var baseR = Math.min(W, H) * (small ? 0.23 : 0.37);
+        var defs = [
+          { rx: baseR * 1.18, ry: baseR * 0.42, rot: -0.62, rotSpeed: 0.014, speed: 0.1, color: 'teal', phase: 0.3 },
+          { rx: baseR * 0.96, ry: baseR * 0.36, rot: 0.32, rotSpeed: -0.018, speed: -0.14, color: 'white', phase: 2.1 },
+          { rx: baseR * 0.72, ry: baseR * 0.56, rot: 1.12, rotSpeed: 0.02, speed: 0.18, color: 'gold', phase: 4.4 }
+        ];
+        orbits = defs.map(function (d) {
+          return {
+            cx: cx, cy: cy,
+            rx: small ? d.rx * 0.9 : d.rx, ry: small ? d.ry * 0.9 : d.ry,
+            baseRot: d.rot, rotSpeed: d.rotSpeed, speed: d.speed, color: d.color, phase: d.phase
+          };
+        });
+      }
+      function rgbOf(color) {
+        if (color === 'gold') return '226, 179, 86';
+        if (color === 'teal') return '143, 214, 220';
+        return '255, 255, 255';
+      }
+      function draw(time) {
+        ctx.clearRect(0, 0, W, H);
+        var dim = (variant === 'light' ? 0.62 : 1) * (W < 720 ? 0.62 : 1);
+        var i, j;
+        for (i = 0; i < dust.length; i++) {
+          var p = dust[i];
+          if (!reduced) {
+            p.x += p.vx; p.y += p.vy;
+            if (p.x < -12) p.x = W + 12; else if (p.x > W + 12) p.x = -12;
+            if (p.y < -12) p.y = H + 12; else if (p.y > H + 12) p.y = -12;
+          }
+        }
+        // constelaciones: líneas finas entre partículas cercanas
+        var maxD = W < 720 ? 94 : 132;
+        var maxD2 = maxD * maxD;
+        ctx.lineWidth = 0.7;
+        for (i = 0; i < dust.length; i++) {
+          for (j = i + 1; j < dust.length; j++) {
+            var dx = dust[i].x - dust[j].x, dy = dust[i].y - dust[j].y;
+            var d2 = dx * dx + dy * dy;
+            if (d2 < maxD2) {
+              var a = (1 - Math.sqrt(d2) / maxD) * 0.11 * dim;
+              ctx.strokeStyle = 'rgba(143, 214, 220, ' + a.toFixed(3) + ')';
+              ctx.beginPath(); ctx.moveTo(dust[i].x, dust[i].y); ctx.lineTo(dust[j].x, dust[j].y); ctx.stroke();
+            }
+          }
+        }
+        // polvo estelar titilante
+        for (i = 0; i < dust.length; i++) {
+          var q = dust[i];
+          var tw = reduced ? 1 : (0.62 + 0.38 * Math.sin(time * q.tw + q.phase));
+          var al = q.base * tw * dim;
+          var col = q.gold ? '217, 164, 65' : (i % 3 === 0 ? '143, 214, 220' : '255, 255, 255');
+          ctx.fillStyle = 'rgba(' + col + ', ' + al.toFixed(3) + ')';
+          ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2); ctx.fill();
+        }
+        // sistema orbital: anillos elípticos con partículas y estela
+        for (var o = 0; o < orbits.length; o++) {
+          var orb = orbits[o];
+          var rot = orb.baseRot + (reduced ? 0 : time * orb.rotSpeed);
+          var core = rgbOf(orb.color);
+          ctx.save();
+          ctx.translate(orb.cx, orb.cy);
+          ctx.rotate(rot);
+          ctx.strokeStyle = 'rgba(' + core + ', ' + ((orb.color === 'gold' ? 0.13 : 0.1) * dim).toFixed(3) + ')';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.ellipse(0, 0, orb.rx, orb.ry, 0, 0, Math.PI * 2); ctx.stroke();
+          var theta = orb.phase + (reduced ? 0 : time * orb.speed);
+          var trailLen = 0.55;
+          for (var s = 0; s < 14; s++) {
+            var t1 = theta - trailLen * (s / 14), t2 = theta - trailLen * ((s + 1) / 14);
+            var ta = (1 - s / 14) * 0.34 * dim;
+            ctx.strokeStyle = 'rgba(' + core + ', ' + ta.toFixed(3) + ')';
+            ctx.lineWidth = 1.7;
+            ctx.beginPath(); ctx.ellipse(0, 0, orb.rx, orb.ry, 0, t1, t2); ctx.stroke();
+          }
+          var px = Math.cos(theta) * orb.rx, py = Math.sin(theta) * orb.ry;
+          var halo = ctx.createRadialGradient(px, py, 0, px, py, 15);
+          halo.addColorStop(0, 'rgba(' + core + ', ' + (0.75 * dim).toFixed(3) + ')');
+          halo.addColorStop(1, 'rgba(' + core + ', 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath(); ctx.arc(px, py, 15, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(' + core + ', ' + Math.min(1, 0.92 * dim).toFixed(3) + ')';
+          ctx.beginPath(); ctx.arc(px, py, 2.4, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      }
+      var running = false, visible = true, raf = 0, last = 0, t = 0;
+      function frame(now) {
+        raf = 0;
+        if (!running) return;
+        var dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+        last = now; t += dt;
+        draw(t);
+        raf = window.requestAnimationFrame(frame);
+      }
+      function start() {
+        if (reduced || running || !visible || document.hidden) return;
+        running = true;
+        last = performance.now();
+        raf = window.requestAnimationFrame(frame);
+      }
+      function stop() {
+        running = false;
+        if (raf) window.cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      setup();
+      draw(0);
+      if (!reduced) {
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function (entries) {
+            visible = entries[0].isIntersecting;
+            if (visible) start(); else stop();
+          }, { threshold: 0.02 });
+          io.observe(parent);
+        }
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden) stop(); else if (visible) start();
+        });
+        var resizeTimer = null;
+        window.addEventListener('resize', function () {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(function () { stop(); setup(); draw(t); start(); }, 150);
+        });
+        start();
+      }
+    });
+  })();
+
   // ---------- miniaturas YouTube: ocultar si fallan ----------
   Array.prototype.forEach.call(document.querySelectorAll('.video-card__thumb img, .video-item__thumb img'), function (img) {
     img.addEventListener('error', function () {
