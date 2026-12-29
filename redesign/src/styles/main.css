@@ -241,7 +241,7 @@ main:focus { outline: none; }
   background-size: 56px 56px;
   mask-image: linear-gradient(to bottom, #000 10%, transparent 85%);
 }
-.science-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 1; }
+.science-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 1; filter: blur(44px) saturate(1.08); transform: scale(1.16); opacity: .88; }
 .hero > .container, .cta-band > .container { position: relative; z-index: 2; }
 .hero__grid { position: relative; display: grid; grid-template-columns: 1.04fr .96fr; gap: 56px; align-items: center; padding-bottom: 46px; }
 .hero h1 { color: #fff; font-size: clamp(2.7rem, 5.1vw, 4.5rem); line-height: 1.03; font-weight: 600; margin: 0 0 22px; max-width: 13ch; }
@@ -382,7 +382,7 @@ main:focus { outline: none; }
 .quick-card p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.6; }
 .quick-card__arrow { margin-top: 10px; color: var(--teal-dark); display: inline-flex; }
 .cta-band { position: relative; overflow: hidden; background: linear-gradient(115deg, #0a5f68 0%, #0e7c86 55%, #128e99 100%); color: #fff; padding: 58px 0; }
-.cta-band .science-canvas { opacity: .9; }
+.cta-band .science-canvas { filter: blur(38px) saturate(1.05); opacity: .85; }
 .cta-band__inner { display: flex; align-items: center; justify-content: space-between; gap: 36px; flex-wrap: wrap; }
 .cta-band h2 { color: #fff; font-size: clamp(1.7rem, 2.8vw, 2.3rem); margin-bottom: 8px; }
 .cta-band p { margin: 0; color: rgba(255, 255, 255, .86); max-width: 62ch; }
