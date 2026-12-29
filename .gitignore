@@ -1,0 +1,11 @@
+# Copia local del scraping de referencia (~4,5 GB, contiene archivos > 100 MB).
+# No se publica en GitHub; la web nueva ya incluye en redesign/ el contenido y los
+# recursos que necesita para construirse en GitHub Actions.
+legacy/
+
+# Salida de build y ficheros temporales
+redesign/dist/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store

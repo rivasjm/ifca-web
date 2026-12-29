@@ -1,0 +1,15 @@
+{
+  "name": "ifca-web-redesign",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nueva web estática del IFCA (CSIC-Universidad de Cantabria), generada sin dependencias npm y desplegable en GitHub Pages.",
+  "type": "module",
+  "scripts": {
+    "content": "python3 scripts/prepare_content.py",
+    "build": "node scripts/build.mjs",
+    "preview": "python3 -m http.server 4321 -d dist"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
