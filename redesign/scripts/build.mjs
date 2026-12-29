@@ -1545,6 +1545,23 @@ function main() {
   // 404
   writeFile('404.html', render404());
 
+  // root entry point: send visitors to the Spanish home page
+  writeFile('index.html', `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IFCA — Instituto de Física de Cantabria</title>
+<meta http-equiv="refresh" content="0; url=./es-es/">
+<link rel="canonical" href="./es-es/">
+<script>location.replace('./es-es/' + location.hash);</script>
+</head>
+<body>
+<p><a href="./es-es/">Ir a la web del IFCA (español)</a> · <a href="./en-us/">Go to the English version</a></p>
+</body>
+</html>
+`);
+
   // legacy query redirect stubs
   const stubs = [
     ['es-es/member/index.html', '/es-es/personal/ID/', 'es'],

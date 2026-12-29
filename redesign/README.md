@@ -56,7 +56,7 @@ redesign/
 
 ## Rutas principales
 
-- `/es-es/` y `/en-us/`: portadas.
+- `/` redirige a `/es-es/` (portada en español). `/es-es/` y `/en-us/`: portadas.
 - Secciones con sus rutas heredadas en minúsculas: `/es-es/acerca-del-ifca/…`, `/es-es/investigacion/…`, `/es-es/transferencia-de-tecnologia/…`, `/es-es/educacion-y-divulgacion/…`, `/es-es/seminarios-y-congresos/…`, `/es-es/formacion/…`, `/es-es/comunicacion/…` y equivalentes `/en-us/…`.
 - Portadas de sección generadas: `/es-es/investigacion/`, `/es-es/acerca-del-ifca/`, `/es-es/mdm/`, `/es-es/formacion/`, `/en-us/communication/`, etc.
 - Noticias: `/es-es/news/` (+ `pagina/N/`) y `/es-es/news/<slug>/`; `/en-us/news/` (+ `page/N/`).
